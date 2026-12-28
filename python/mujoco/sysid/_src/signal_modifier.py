@@ -338,5 +338,9 @@ def normalize_residual(
   Returns:
     Normalized residual array with the same shape as *residual*.
   """
+  # The sum of squares can overflow or underflow in float16.
+  measured_data = np.asarray(measured_data)
+  if np.issubdtype(measured_data.dtype, np.float16):
+    measured_data = measured_data.astype(np.float32)
   scale = np.linalg.norm(measured_data, axis=0) / np.sqrt(2)
   return residual / np.where(scale == 0, 1.0, scale)

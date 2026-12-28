@@ -285,6 +285,13 @@ def test_normalize_residual():
   np.testing.assert_allclose(result, residual / norm)
 
 
+def test_normalize_residual_float16_measurements():
+  """Avoid overflow and underflow when summing squared float16 readings."""
+  measured = np.full((1024, 2), [10.0, 2**-14], dtype=np.float16)
+  result = signal_modifier.normalize_residual(measured, measured)
+  np.testing.assert_allclose(result, np.sqrt(2 / len(measured)))
+
+
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
 @pytest.mark.parametrize("zero_channel_residual", [0.0, 2.0])
 def test_normalize_residual_zero_measured_channel(dtype, zero_channel_residual):
